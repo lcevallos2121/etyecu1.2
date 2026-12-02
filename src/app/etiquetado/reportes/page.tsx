@@ -67,6 +67,7 @@ type VarianteEtq = {
   palet: string | null;
   color: string | null;
   composicion: string | null;
+  pais: string | null;
   cajas: string | null;
   cantidad: number;
   tallas_detalle: Record<string, number> | null;
@@ -419,7 +420,7 @@ export default function ReportesEtiquetadoPage() {
         supabase
           .from("etq_variantes")
           .select(
-            "id, item_id, palet, color, composicion, cajas, cantidad, tallas_detalle, tiene_codigo, tiene_talla, codigo_nuevo, ya_impreso, inen_marquilla"
+            "id, item_id, palet, color, composicion, pais, cajas, cantidad, tallas_detalle, tiene_codigo, tiene_talla, codigo_nuevo, ya_impreso, inen_marquilla"
           )
           .range(desde, hasta)
       ),
@@ -1344,7 +1345,7 @@ export default function ReportesEtiquetadoPage() {
             descripcion: it.descripcion,
             color: v.color,
             composicion: v.composicion ?? it.composicion,
-            pais: it.pais,
+            pais: v.pais ?? it.pais,
             cajas: v.cajas,
             cantidad: v.cantidad,
             tallasTexto: formatoTallasSegunFiltro(tallasAMostrar, tallaFiltro),
@@ -1496,7 +1497,7 @@ export default function ReportesEtiquetadoPage() {
           codigo: it.codigo,
           descripcion: it.descripcion,
           marca: it.marca,
-          pais: it.pais,
+          pais: v.pais ?? it.pais,
           composicion: v.composicion ?? it.composicion,
           cajasTexto: v.cajas,
           tallasTotal: v.tallas_detalle,
@@ -1737,7 +1738,7 @@ export default function ReportesEtiquetadoPage() {
       tallas: Record<string, number>;
       tipoEtiqueta: string;
       tienda: string;
-      pais: string;
+      paises: Set<string>;
       factura: number | "";
       contado: number;
       inen: boolean;
@@ -1769,7 +1770,7 @@ export default function ReportesEtiquetadoPage() {
           tallas: {},
           tipoEtiqueta: itemOriginal?.tipo_etiqueta ?? f.tipoEtiqueta ?? "",
           tienda: itemOriginal?.tienda ?? "",
-          pais: itemOriginal?.pais ?? f.pais ?? "",
+          paises: new Set<string>(),
           factura: itemOriginal?.cantidad_factura ?? "",
           contado: itemOriginal?.cantidad_contada ?? 0,
           inen: itemOriginal?.inen_marquilla === "inen",
@@ -1782,6 +1783,7 @@ export default function ReportesEtiquetadoPage() {
       if (f.cajas) grupo.cajas.push(f.cajas);
       if (f.color) grupo.colores.add(f.color);
       if (f.composicion) grupo.composiciones.add(f.composicion);
+      if (f.pais) grupo.paises.add(f.pais);
       const tallasDeLaFila = f.esVariante ? varianteOriginal?.tallas_detalle : itemOriginal?.tallas_detalle;
       Object.entries(tallasDeLaFila ?? {}).forEach(([talla, cant]) => {
         grupo.tallas[talla] = (grupo.tallas[talla] ?? 0) + Number(cant || 0);
@@ -1847,7 +1849,7 @@ export default function ReportesEtiquetadoPage() {
         tienda: g.tienda,
         marca: g.marca,
         descripcion: g.descripcion,
-        pais: g.pais,
+        pais: Array.from(g.paises).join(" / "),
         tallas: formatoTallas(g.tallas),
         factura: g.factura,
         contado: g.contado,

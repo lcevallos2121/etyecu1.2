@@ -72,6 +72,7 @@ type Variante = {
   palet: string | null;
   color: string | null;
   composicion: string | null;
+  pais: string | null;
   cajas: string | null;
   cantidad: number;
   tallas_detalle: Record<string, number> | null;
@@ -107,7 +108,7 @@ type SnapshotCodigo = {
 };
 
 type SnapshotVariante = {
-  vPalet: string; vColor: string; vComposicion: string; vCajas: string;
+  vPalet: string; vColor: string; vComposicion: string; vPais: string; vCajas: string;
   vTallas: Record<string, number>; vTieneCodigo: boolean | null; vTieneTalla: boolean | null;
   vCodigoNuevo: boolean; vInenMarquilla: "inen" | "marquilla" | null;
 };
@@ -487,6 +488,7 @@ export default function DetalleEtiquetadoPage() {
   const [vPalet, setVPalet] = useState("");
   const [vColor, setVColor] = useState("");
   const [vComposicion, setVComposicion] = useState("");
+  const [vPais, setVPais] = useState("");
   const [vCajas, setVCajas] = useState("");
   const [vTallas, setVTallas] = useState<Record<string, number>>({});
   const [vTieneCodigo, setVTieneCodigo] = useState<boolean | null>(null);
@@ -507,6 +509,7 @@ export default function DetalleEtiquetadoPage() {
   const [edvPalet, setEdvPalet] = useState("");
   const [edvColor, setEdvColor] = useState("");
   const [edvComposicion, setEdvComposicion] = useState("");
+  const [edvPais, setEdvPais] = useState("");
   const [edvCajas, setEdvCajas] = useState("");
   const [edvTallas, setEdvTallas] = useState<Record<string, number>>({});
   const [edvTieneCodigo, setEdvTieneCodigo] = useState<boolean | null>(null);
@@ -1638,6 +1641,7 @@ export default function DetalleEtiquetadoPage() {
     setVPalet(it.palet ?? "");
     setVColor("");
     setVComposicion("");
+    setVPais(it.pais ?? "");
     setVCajas("");
     setVTallas({});
     setVTieneCodigo(null);
@@ -1654,7 +1658,7 @@ export default function DetalleEtiquetadoPage() {
   function registrarHistorialVariante() {
     setHistorialVariante((h) => [
       ...h,
-      { vPalet, vColor, vComposicion, vCajas, vTallas, vTieneCodigo, vTieneTalla, vCodigoNuevo, vInenMarquilla },
+      { vPalet, vColor, vComposicion, vPais, vCajas, vTallas, vTieneCodigo, vTieneTalla, vCodigoNuevo, vInenMarquilla },
     ]);
   }
 
@@ -1666,6 +1670,7 @@ export default function DetalleEtiquetadoPage() {
       setVPalet(anterior.vPalet);
       setVColor(anterior.vColor);
       setVComposicion(anterior.vComposicion);
+      setVPais(anterior.vPais);
       setVCajas(anterior.vCajas);
       setVTallas(anterior.vTallas);
       setVTieneCodigo(anterior.vTieneCodigo);
@@ -1695,6 +1700,7 @@ export default function DetalleEtiquetadoPage() {
         palet: vPalet.trim() || null,
         color: vColor.trim() || null,
         composicion: vComposicion.trim() || null,
+        pais: vPais.trim() || null,
         cajas: vCajas.trim(),
         cantidad: cantidadVariante,
         tallas_detalle: vTallas,
@@ -1776,6 +1782,7 @@ export default function DetalleEtiquetadoPage() {
         palet: vPalet.trim() || null,
         color: vColor.trim() || null,
         composicion: vComposicion.trim() || null,
+        pais: vPais.trim() || null,
         cajas: vCajas.trim(),
         cantidad: cantidadVariante,
         tallas_detalle: vTallas,
@@ -1799,6 +1806,7 @@ export default function DetalleEtiquetadoPage() {
     setEdvPalet(v.palet ?? "");
     setEdvColor(v.color ?? "");
     setEdvComposicion(v.composicion ?? "");
+    setEdvPais(v.pais ?? "");
     setEdvCajas(v.cajas ?? "");
     setEdvTallas(v.tallas_detalle ?? {});
     setEdvTieneCodigo(v.tiene_codigo ?? null);
@@ -1814,7 +1822,7 @@ export default function DetalleEtiquetadoPage() {
     setHistorialEditarVariante((h) => [
       ...h,
       {
-        vPalet: edvPalet, vColor: edvColor, vComposicion: edvComposicion, vCajas: edvCajas,
+        vPalet: edvPalet, vColor: edvColor, vComposicion: edvComposicion, vPais: edvPais, vCajas: edvCajas,
         vTallas: edvTallas, vTieneCodigo: edvTieneCodigo, vTieneTalla: edvTieneTalla,
         vCodigoNuevo: edvCodigoNuevo, vInenMarquilla: edvInenMarquilla,
       },
@@ -1829,6 +1837,7 @@ export default function DetalleEtiquetadoPage() {
       setEdvPalet(anterior.vPalet);
       setEdvColor(anterior.vColor);
       setEdvComposicion(anterior.vComposicion);
+      setEdvPais(anterior.vPais);
       setEdvCajas(anterior.vCajas);
       setEdvTallas(anterior.vTallas);
       setEdvTieneCodigo(anterior.vTieneCodigo);
@@ -1860,6 +1869,7 @@ export default function DetalleEtiquetadoPage() {
       palet: varianteOriginal.palet,
       color: varianteOriginal.color,
       composicion: varianteOriginal.composicion,
+      pais: varianteOriginal.pais,
       cajas: varianteOriginal.cajas,
       cantidad: varianteOriginal.cantidad,
       tallas_detalle: varianteOriginal.tallas_detalle,
@@ -1872,6 +1882,7 @@ export default function DetalleEtiquetadoPage() {
       palet: edvPalet.trim() || null,
       color: edvColor.trim() || null,
       composicion: edvComposicion.trim() || null,
+      pais: edvPais.trim() || null,
       cajas: edvCajas.trim(),
       cantidad: cantidadVariante,
       tallas_detalle: edvTallas,
@@ -2536,10 +2547,11 @@ export default function DetalleEtiquetadoPage() {
                               {variantesDelItem.map((v) => (
                                 <div
                                   key={v.id}
-                                  className="grid grid-cols-[70px_100px_1fr_1fr_1fr_70px_75px] gap-2 px-2 py-1.5 rounded-md bg-white/[0.03] text-[11.5px] items-start"
+                                  className="grid grid-cols-[70px_100px_85px_1fr_1fr_70px_75px] gap-2 px-2 py-1.5 rounded-md bg-white/[0.03] text-[11.5px] items-start"
                                 >
                                   <span className="text-text-faint" title="Palet de esta variante">{v.palet ?? it.palet ?? "—"}</span>
                                   <span className="font-medium">{v.color ?? "—"}</span>
+                                  <span className="text-text-dim truncate" title="País de esta variante">{v.pais ?? it.pais ?? "—"}</span>
                                   <span className="text-text-dim">{v.composicion ?? "—"}</span>
                                   <span className="text-text-dim font-mono text-[10.5px]">{v.cajas ?? "—"}</span>
                                   <span className="text-text-dim font-mono text-[10.5px]">
@@ -2658,7 +2670,7 @@ export default function DetalleEtiquetadoPage() {
                   <div className="flex flex-col gap-1">
                     {variantesDelCodigoEnEdicion.map((v) => (
                       <p key={v.id} className="text-[11.5px] text-text-dim">
-                        Palet {v.palet ?? fPalet ?? "—"} · {v.color ?? "—"} · Caja {v.cajas ?? "—"}
+                        Palet {v.palet ?? fPalet ?? "—"} · {v.color ?? "—"} · {v.pais ?? fPais ?? "—"} · Caja {v.cajas ?? "—"}
                         {v.tallas_detalle && Object.keys(v.tallas_detalle).length > 0 && (
                           <> · {ordenarClavesDeTallas(Object.keys(v.tallas_detalle)).map((t) => `${t}:${(v.tallas_detalle ?? {})[t]}`).join(" ")}</>
                         )}
@@ -2972,7 +2984,7 @@ export default function DetalleEtiquetadoPage() {
                   <div className="flex flex-col gap-1">
                     {variantesExistentes.map((v) => (
                       <p key={v.id} className="text-[11.5px] text-text-dim">
-                        Palet {v.palet ?? item?.palet ?? "—"} · {v.color ?? "—"} · Caja {v.cajas ?? "—"}
+                        Palet {v.palet ?? item?.palet ?? "—"} · {v.color ?? "—"} · {v.pais ?? item?.pais ?? "—"} · Caja {v.cajas ?? "—"}
                         {v.tallas_detalle && Object.keys(v.tallas_detalle).length > 0 && (
                           <> · {ordenarClavesDeTallas(Object.keys(v.tallas_detalle)).map((t) => `${t}:${(v.tallas_detalle ?? {})[t]}`).join(" ")}</>
                         )}
@@ -2984,7 +2996,7 @@ export default function DetalleEtiquetadoPage() {
 
               {errorMsg && <div className="mb-3 px-3 py-2 rounded-lg bg-red/10 border border-red/20 text-[12px] text-[#fca5a5]">{errorMsg}</div>}
 
-              <div className="grid grid-cols-2 gap-3 mb-3">
+              <div className="grid grid-cols-3 gap-3 mb-3">
                 <div>
                   <label className="text-[11.5px] text-text-faint block mb-1">Palet</label>
                   <input
@@ -3009,7 +3021,21 @@ export default function DetalleEtiquetadoPage() {
                     className="w-full card px-3 py-2 text-[13px] outline-none"
                   />
                 </div>
-                <div className="col-span-2">
+                <div>
+                  <label className="text-[11.5px] text-text-faint block mb-1">País de origen</label>
+                  <BuscadorCatalogo
+                    valor={vPais}
+                    onChange={(v) => {
+                      registrarHistorialVariante();
+                      setVPais(v);
+                    }}
+                    catalogo={catalogoPaises}
+                    onAgregarAlCatalogo={agregarPaisAlCatalogo}
+                    placeholder={item?.pais ?? "Ej. CHINA"}
+                  />
+                  <p className="text-[10.5px] text-text-faint mt-1">Déjalo así si esta variante viene del mismo país que el código.</p>
+                </div>
+                <div className="col-span-3">
                   <label className="text-[11.5px] text-text-faint block mb-1">Composición</label>
                   <BuscadorCatalogo
                     valor={vComposicion}
@@ -3167,7 +3193,7 @@ export default function DetalleEtiquetadoPage() {
                   <div className="flex flex-col gap-1">
                     {otrasVariantes.map((v) => (
                       <p key={v.id} className="text-[11.5px] text-text-dim">
-                        Palet {v.palet ?? item?.palet ?? "—"} · {v.color ?? "—"} · Caja {v.cajas ?? "—"}
+                        Palet {v.palet ?? item?.palet ?? "—"} · {v.color ?? "—"} · {v.pais ?? item?.pais ?? "—"} · Caja {v.cajas ?? "—"}
                       </p>
                     ))}
                   </div>
@@ -3176,7 +3202,7 @@ export default function DetalleEtiquetadoPage() {
 
               {errorMsg && <div className="mb-3 px-3 py-2 rounded-lg bg-red/10 border border-red/20 text-[12px] text-[#fca5a5]">{errorMsg}</div>}
 
-              <div className="grid grid-cols-2 gap-3 mb-3">
+              <div className="grid grid-cols-3 gap-3 mb-3">
                 <div>
                   <label className="text-[11.5px] text-text-faint block mb-1">Palet</label>
                   <input
@@ -3200,7 +3226,20 @@ export default function DetalleEtiquetadoPage() {
                     className="w-full card px-3 py-2 text-[13px] outline-none"
                   />
                 </div>
-                <div className="col-span-2">
+                <div>
+                  <label className="text-[11.5px] text-text-faint block mb-1">País de origen</label>
+                  <BuscadorCatalogo
+                    valor={edvPais}
+                    onChange={(v) => {
+                      registrarHistorialEditarVariante();
+                      setEdvPais(v);
+                    }}
+                    catalogo={catalogoPaises}
+                    onAgregarAlCatalogo={agregarPaisAlCatalogo}
+                    placeholder={item?.pais ?? "Ej. CHINA"}
+                  />
+                </div>
+                <div className="col-span-3">
                   <label className="text-[11.5px] text-text-faint block mb-1">Composición</label>
                   <BuscadorCatalogo
                     valor={edvComposicion}
