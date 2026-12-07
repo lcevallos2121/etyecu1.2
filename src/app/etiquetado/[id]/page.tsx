@@ -1757,8 +1757,19 @@ export default function DetalleEtiquetadoPage() {
       return;
     }
 
-    // 2. Sumar esa cantidad al TOTAL del código (lo que se cuadra contra factura)
-    const nuevasCajas = ((item.cajas ?? "") + " " + vCajas.trim()).trim();
+    // 2. Sumar esa cantidad al TOTAL del código (lo que se cuadra contra factura).
+    // Se relee "cajas" DIRECTO de la base (no del estado que el navegador
+    // cargó al abrir este modal): si entre medio se agregó otra caja al
+    // código (ej. con "+Tallas") y acá se sigue armando el texto sobre el
+    // estado viejo, esa caja se pierde en silencio — mismo caso ya detectado
+    // en "+Tallas" (T04026-UR-10-26) y que repitió este modal con 12351255
+    // (orden ETQ-2026-01-116): se perdió la caja 92(90) al crear una variante.
+    const { data: itemActualAV } = await supabase
+      .from("etq_items")
+      .select("cajas")
+      .eq("id", itemVarianteId)
+      .single();
+    const nuevasCajas = ((itemActualAV?.cajas ?? item.cajas ?? "") + " " + vCajas.trim()).trim();
     const { error: errItem } = await supabase
       .from("etq_items")
       .update({
@@ -1944,10 +1955,18 @@ export default function DetalleEtiquetadoPage() {
 
     // Si cambió el texto de la caja, reemplazarlo dentro del total de cajas
     // del código padre (la caja vieja de esta variante ya estaba ahí sumada).
+    // Igual que en guardarAgregarVariante: se relee "cajas" fresco de la
+    // base antes de recalcular, para no pisar una caja que se haya agregado
+    // (ej. con "+Tallas") después de que este modal cargó su estado.
     const cajaVieja = (varianteOriginal.cajas ?? "").trim();
     const cajaNueva = edvCajas.trim();
     if (cajaVieja !== cajaNueva) {
-      const cajasActuales = item.cajas ?? "";
+      const { data: itemActualEV } = await supabase
+        .from("etq_items")
+        .select("cajas")
+        .eq("id", item.id)
+        .single();
+      const cajasActuales = itemActualEV?.cajas ?? item.cajas ?? "";
       const nuevasCajasItem = (
         cajaVieja && cajasActuales.includes(cajaVieja)
           ? cajasActuales.replace(cajaVieja, cajaNueva)
