@@ -1284,6 +1284,41 @@ export default function DetalleEtiquetadoPage() {
     const cantidadNueva = sumarCajas(fCajas);
     const incremento = cantidadNueva - cantidadAntes;
 
+    // Si se está editando un código existente y el campo "Cajas" ya no
+    // incluye alguna caja que antes tenía su propio desglose de tallas
+    // guardado (ej. se corrigió el número de una caja mal ingresada), ese
+    // desglose quedaba huérfano — seguía sumado dentro del total del
+    // código aunque esa caja ya no existiera ahí (caso detectado: código
+    // FD14656 de la orden ETQ-2026-01-116, una caja "15" que se reemplazó
+    // por las cajas de sus variantes, pero sus tallas se quedaron sumadas
+    // de más). Se limpia el huérfano y se recalculan las tallas propias
+    // del código a partir de lo que realmente queda.
+    let tallasAGuardar = fTallas;
+    let cajasLimpiadas = 0;
+    if (editId) {
+      const numerosCajaActuales = new Set(extraerCajasIndividuales(fCajas).map((c) => c.numeroCaja));
+      const { data: registrosPropios } = await supabase
+        .from("etq_tallas_por_caja")
+        .select("id, numero_caja, tallas_detalle")
+        .eq("item_id", editId)
+        .is("variante_id", null);
+      const huerfanos = (registrosPropios ?? []).filter(
+        (r) => r.numero_caja && !numerosCajaActuales.has(r.numero_caja)
+      );
+      if (huerfanos.length > 0) {
+        await supabase.from("etq_tallas_por_caja").delete().in("id", huerfanos.map((r) => r.id));
+        const restantes = (registrosPropios ?? []).filter((r) => !huerfanos.includes(r));
+        const recalculado: Record<string, number> = {};
+        restantes.forEach((r) => {
+          Object.entries(r.tallas_detalle ?? {}).forEach(([talla, cant]) => {
+            recalculado[talla] = (recalculado[talla] ?? 0) + Number(cant || 0);
+          });
+        });
+        tallasAGuardar = recalculado;
+        cajasLimpiadas = huerfanos.length;
+      }
+    }
+
     const payload = {
       orden_id: id,
       palet: fPalet.trim() || null,
@@ -1298,7 +1333,7 @@ export default function DetalleEtiquetadoPage() {
       cantidad_contada: cantidadNueva,
       tipo_etiqueta: fTipoEtiqueta.trim() || null,
       novedad: fNovedad.trim() || null,
-      tallas_detalle: fTallas,
+      tallas_detalle: tallasAGuardar,
       tiene_codigo: fTieneCodigo,
       tiene_talla: fTieneTalla,
       codigo_nuevo: fCodigoNuevo,
@@ -1345,7 +1380,7 @@ export default function DetalleEtiquetadoPage() {
     // caja nunca se queda sin desglose. Si YA existe algún desglose real
     // (alguien lo cargó caja por caja con "+Tallas"), no se toca nada para
     // no pisar ese dato real con un reparto adivinado.
-    if (itemId && fCajas.trim() && sumarTallas(fTallas) > 0) {
+    if (itemId && fCajas.trim() && sumarTallas(tallasAGuardar) > 0) {
       const cajasIndividuales = extraerCajasIndividuales(fCajas);
       if (cajasIndividuales.length === 1) {
         const [unica] = cajasIndividuales;
@@ -1359,7 +1394,7 @@ export default function DetalleEtiquetadoPage() {
         if (filaExistente) {
           await supabase
             .from("etq_tallas_por_caja")
-            .update({ caja: unica.caja, tallas_detalle: fTallas })
+            .update({ caja: unica.caja, tallas_detalle: tallasAGuardar })
             .eq("id", filaExistente.id);
         } else {
           await supabase.from("etq_tallas_por_caja").insert({
@@ -1367,7 +1402,7 @@ export default function DetalleEtiquetadoPage() {
             variante_id: null,
             caja: unica.caja,
             numero_caja: unica.numeroCaja,
-            tallas_detalle: fTallas,
+            tallas_detalle: tallasAGuardar,
           });
         }
       } else if (cajasIndividuales.length > 1) {
@@ -1377,7 +1412,7 @@ export default function DetalleEtiquetadoPage() {
           .eq("item_id", itemId)
           .is("variante_id", null);
         if (!existentes || existentes.length === 0) {
-          const reparto = repartirTallasPorCaja(fTallas, cajasIndividuales);
+          const reparto = repartirTallasPorCaja(tallasAGuardar, cajasIndividuales);
           await supabase.from("etq_tallas_por_caja").insert(
             reparto.map((r) => ({
               item_id: itemId,
@@ -1392,7 +1427,13 @@ export default function DetalleEtiquetadoPage() {
     }
 
     setShowForm(false);
-    setToast(editId ? "Código actualizado." : "Código agregado.");
+    setToast(
+      cajasLimpiadas > 0
+        ? `Código actualizado — se limpiaron ${cajasLimpiadas} caja(s) que ya no estaban en este código y se recalcularon sus tallas.`
+        : editId
+        ? "Código actualizado."
+        : "Código agregado."
+    );
     cargar();
   }
 
